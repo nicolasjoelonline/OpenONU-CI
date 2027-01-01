@@ -873,4 +873,29 @@ else
   echo "   Rust: 旧布局或源码树未跟进迁移，跳过 include 全树改写"
 fi
 
+# ---------------------------------------------------------
+# an4475-g2: 摘掉 video/packages feed 冲突的 Qt6 消费包元数据
+#
+# feeds.conf 同时启用 immortalwrt/packages 与 openwrt/video，两边都有
+# qt6base：feeds install 按顺序让 packages 版（单包/不同子包命名）胜出，
+# 而 video 的 qt6quick/qt6svg 仍声明依赖 qt6base-core/gui/...，defconfig
+# 因此刷 10 条 "dependency on 'qt6base-*', which does not exist"。
+# 整机是无界面光猫，.config/manifest 不含任何 qt6 包；在 make 包扫描前
+# 移除 video 侧 Qt 消费包的安装符号链接与源码目录（shadertools/
+# translations 依赖 quick，一并移除避免产生新的悬空依赖）。
+# 仅对 fiberhome_an4475-g2 生效；上游修好 feed 冲突后这段也只是 no-op。
+# ---------------------------------------------------------
+if [ "$FTTR_PROFILE" = "fiberhome_an4475-g2" ]; then
+  QT6_PRUNE="qt6quick qt6svg qt6shadertools qt6translations"
+  QT6_REMOVED=0
+  for q in $QT6_PRUNE; do
+    if [ -L "package/feeds/video/$q" ] || [ -d "feeds/video/frameworks/qt6/$q" ]; then
+      rm -f "package/feeds/video/$q" 2>/dev/null
+      rm -rf "feeds/video/frameworks/qt6/$q" 2>/dev/null
+      QT6_REMOVED=$((QT6_REMOVED+1))
+    fi
+  done
+  [ "$QT6_REMOVED" -gt 0 ] && echo "   已裁剪 $QT6_REMOVED 个未选用且 feed 冲突的 video Qt6 消费包（$QT6_PRUNE）"
+fi
+
 echo "🎉 diy-part1.sh 执行完毕"
