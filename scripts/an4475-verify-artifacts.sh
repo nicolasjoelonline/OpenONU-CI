@@ -54,7 +54,7 @@ if [[ -n "$MANIFEST" && -f "$MANIFEST" ]]; then
 fi
 
 # 只列用户明确要求补充的五类；这些包必须出现在最终 rootfs manifest 中。
-GROUPS=(
+PKG_GROUPS=(
   "PON/ONU 与光器件|kmod-airoha-xpon kmod-airoha-pon-frontend kmod-airoha-paged-bosa airoha-pond airoha-ponctl luci-app-pon luci-app-pon-status"
   "FTTR 下行控制面|kmod-fiberhome-fsl openwrt-fttr luci-app-fttr"
   "WiFi 7 / MT7990|kmod-mt7996e kmod-mt7990-firmware airoha-en7581-mt7990-npu-firmware"
@@ -65,7 +65,7 @@ GROUPS=(
 PACKAGE_ROWS=""
 PACKAGE_COUNT=0
 FOUND_COUNT=0
-for group in "${GROUPS[@]}"; do
+for group in "${PKG_GROUPS[@]}"; do
   label="${group%%|*}"
   pkgs="${group#*|}"
   for pkg in $pkgs; do
