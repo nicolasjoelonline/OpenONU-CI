@@ -361,13 +361,14 @@ host_self_check() {
   echo "  host 戳 installed=$ninst（staging_dir）  built=$nbuilt configured=$nconf prepared=$nprep（build_dir）"
 
   if [ "$ninst" -gt 0 ] && [ "$nbuilt" -eq 0 ]; then
-    echo "::warning::host 包只有 installed 戳、build_dir 的 built 戳一个都没有 ——"
-    echo "          make 会重跑 installed←built←configured←prepared 整条链"
     if [ "${HOST_MODE:-prebuilt}" = "source" ]; then
+      echo "::warning::host 包只有 installed 戳、build_dir 的 built 戳一个都没有 ——"
+      echo "          make 会重跑 installed←built←configured←prepared 整条链"
       echo "          source 模式下这就是 golang / rust 自举，实测多花 20~40 分钟、多写 13~14 GB"
       echo "          （build_dir 不在缓存路径里，所以同 key 精确命中也躲不掉）"
     else
-      echo "          prebuilt 模式下被 rust-prebuilt.mk 挡掉（几秒），影响很小"
+      # prebuilt 模式由 prepare-rust.sh / 预编译工具链接管，戳不完整是缓存常态，不发 annotation
+      echo "ℹ️ host 戳 installed=$ninst/built=0：prebuilt 模式由预编译工具链接管，影响很小"
     fi
   elif [ "$nbuilt" -gt 0 ]; then
     echo "✅ build_dir 的 built 戳也在，host 包的自举会整段跳过"

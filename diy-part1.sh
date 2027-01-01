@@ -850,9 +850,24 @@ if [ -f include/rust-package.mk ]; then
       printf '%s\n' "$RUST_HOST_LIST" | sed 's/^/     /'
       while IFS= read -r f; do
         [ -n "$f" ] || continue
-        perl -pi -e 's/(?<=[\s:=+])rust\/host(?=[\s\\]|$)//g' "$f"
+        # 连同可选的 + 前缀一起删，避免留下孤立的 "+" 依赖标记
+        perl -pi -e 's/(?<=[\s:=+])\+?rust\/host(?=[\s\\]|$)//g' "$f"
       done <<< "$RUST_HOST_LIST"
     fi
+  fi
+
+  # 主要来源其实是 include/rust-values.mk 的条件依赖（rust-package.mk 会把它
+  # append 给每个 Rust 包）：
+  #   RUST_PKG_BUILD_DEPENDS:=USE_RUST_TOOLCHAIN:libstd-rust !USE_RUST_TOOLCHAIN:rust/host
+  # 预编译模式不选 CONFIG_USE_RUST_TOOLCHAIN，元数据走 rust/host 分支；而
+  # packages feed 已无该包，于是每个 Rust 包都刷一条 "build dependency on
+  # 'rust/host', which does not exist"。cargo/rustc/目标 std 已由
+  # prepare-rust.sh 用 runner 工具链就位，这里摘掉该无效条件依赖。
+  # 仅 PREBUILT_HOST=true 时做；源码自举模式仍需要真正的 rust/host。
+  if [ "${PREBUILT_HOST:-}" = "true" ] && [ -f include/rust-values.mk ] && \
+     grep -q '!USE_RUST_TOOLCHAIN:rust/host' include/rust-values.mk; then
+    sed -i 's#!USE_RUST_TOOLCHAIN:rust/host##g' include/rust-values.mk
+    echo "   已摘除 rust-values.mk 中预编译模式无效的 !USE_RUST_TOOLCHAIN:rust/host 条件依赖"
   fi
 else
   echo "   Rust: 旧布局或源码树未跟进迁移，跳过 include 全树改写"
