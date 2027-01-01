@@ -97,12 +97,17 @@ if [ "${WRT_CONFIG:-}" = "AIROHA-AN7581" ]; then
 
     # MT7990 WiFi/NPU 固件：pbs05 主仓当前只有 MT7916 NPU 固件；
     # 从 qwe-qaq/ponwrt 固定提交稀疏取出，避免整仓下载。
-    clone_repo "https://github.com/qwe-qaq/ponwrt" "$TMP_ROOT/qwe-ponwrt" "$QWE_PONWRT_SHA"
-    git -C "$TMP_ROOT/qwe-ponwrt" sparse-checkout init --cone
-    git -C "$TMP_ROOT/qwe-ponwrt" sparse-checkout set \
+    # 注意：git clone --branch <sha> 不接受裸 commit SHA，必须先 fetch 再 checkout。
+    QWE_PONWRT_DIR="$TMP_ROOT/qwe-ponwrt"
+    git clone --filter=blob:none --no-checkout \
+        "https://github.com/qwe-qaq/ponwrt" "$QWE_PONWRT_DIR"
+    git -C "$QWE_PONWRT_DIR" sparse-checkout init --cone
+    git -C "$QWE_PONWRT_DIR" sparse-checkout set \
         package/firmware/airoha-en7581-mt7990-npu-firmware
+    git -C "$QWE_PONWRT_DIR" fetch --depth 1 origin "$QWE_PONWRT_SHA"
+    git -C "$QWE_PONWRT_DIR" checkout --detach FETCH_HEAD
     copy_pkg \
-        "$TMP_ROOT/qwe-ponwrt/package/firmware/airoha-en7581-mt7990-npu-firmware" \
+        "$QWE_PONWRT_DIR/package/firmware/airoha-en7581-mt7990-npu-firmware" \
         "airoha-en7581-mt7990-npu-firmware"
 else
     log "WRT_CONFIG=${WRT_CONFIG:-unknown}，跳过 AN4475 专属 FTTR/WiFi 外部包"
