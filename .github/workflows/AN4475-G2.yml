@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: MIT
+#
+# AN4475-G2 专用入口：复用 VIKINGYFY/OpenONU-CI 原生 WRT-CORE、GENERAL.txt、
+# vantage 主题与上游服务集合；Config/AN4475-G2.txt 只保留 fiberhome_an4475-g2。
+
+name: AN4475-G2 Native VIKINGYFY
+
+run-name: AN4475-G2 / ${{ inputs.TEST && '配置验证' || '固件编译' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      TEST:
+        description: '仅生成并校验 .config，不编译固件'
+        default: false
+        required: true
+        type: boolean
+      SOURCE:
+        description: 'PonWrt 源码仓库'
+        default: 'LazuliKao/ponwrt'
+        required: true
+        type: choice
+        options:
+          - LazuliKao/ponwrt
+          - pbs05/ponwrt
+      BRANCH:
+        description: '源码分支（LazuliKao 默认分支含 FTTR PPE 4597ae8）'
+        default: 'feat/fttr-ppe'
+        required: true
+        type: string
+
+permissions: write-all
+
+jobs:
+  core:
+    name: fiberhome_an4475-g2
+    uses: ./.github/workflows/WRT-CORE.yml
+    with:
+      WRT_CONFIG: AN4475-G2
+      WRT_THEME: vantage
+      WRT_NAME: OWRT
+      WRT_SSID: OWRT
+      WRT_WORD: 12345678
+      WRT_IP: 192.168.1.1
+      WRT_PW: 无
+      WRT_REPO: https://github.com/${{ inputs.SOURCE }}.git
+      WRT_BRANCH: ${{ inputs.BRANCH }}
+      WRT_SOURCE: ${{ inputs.SOURCE }}
+      WRT_PACKAGE: ''
+      WRT_TEST: ${{ inputs.TEST }}
