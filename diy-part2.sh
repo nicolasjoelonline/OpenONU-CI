@@ -85,7 +85,7 @@ if [ -n "$DETECT_SCRIPT" ]; then
   sed -i "s/option channel='36'/option channel='auto'/g" "$DETECT_SCRIPT"
   echo "✅ detect 脚本默认信道 -> auto ($DETECT_SCRIPT)"
 else
-  echo "::warning::未找到无线 detect 脚本，跳过编译期默认值修改（由 uci-defaults 兜底）"
+  echo "ℹ️ 未找到无线 detect 脚本（mt7996 新驱动布局可能已移除），编译期默认值跳过，由 uci-defaults 兜底"
 fi
 
 # ---- 4b. 运行期：uci-defaults 首启强制刷 ----

@@ -23,7 +23,8 @@ ADD_FLUENT=false        # luci-theme-fluent：Fluent 2 风格主题
 ADD_FLUENT_LITE=false  # luci-theme-fluent-lite：轻量版（与 fluent 互斥，二选一）
 ADD_FLUENT_DASH=false  # luci-mod-fluentdashboard：可选状态概览卡片
 ADD_PASSWALL=true      # luci-app-passwall（只用 feeds 的依赖包）
-ADD_OPENCLASH=true     # luci-app-openclash ⚠ 依赖 Ruby/Rust，编译极慢
+# an4475-g2 配置未启用 luci-app-openclash，默认不克隆（需要时用 env ADD_OPENCLASH=true 打开）
+: "${ADD_OPENCLASH:=false}"
 ADD_MOSDNS=true        # luci-app-mosdns（本体只用 feeds 的 mosdns）
 ADD_LUCKY=true         # luci-app-lucky（DDNS + socat）
 ADD_TAILSCALE=true     # luci-app-tailscale（本体只用 feeds 的 tailscale）
@@ -836,6 +837,22 @@ if [ -f include/rust-package.mk ]; then
       exit 1
     fi
     [ -n "$RUST_MK_LIST" ] && echo "✅ Rust include 已全部切到 \$(INCLUDE_DIR)/rust-package.mk（全树，所有机型生效）"
+
+    # 新布局下不存在名为 rust/host 的包（cargo/rustc 由 tools/rust +
+    # prepare-rust.sh 预编译并软链到 PATH）。旧 Makefile 在 PKG_BUILD_DEPENDS
+    # 残留的 rust/host 只会让 defconfig 刷
+    # "build dependency on 'rust/host', which does not exist"。
+    # 按 token 删除，保留续行符与其他依赖；只扫真实目录（package/feeds 是符号链接）。
+    RUST_HOST_LIST=$(find -L $RUST_MK_SCAN -type f -name Makefile -print0 2>/dev/null \
+      | xargs -0 grep -lE '(^|[[:space:]:=+])rust/host([[:space:]\\]|$)' 2>/dev/null | sort -u || true)
+    if [ -n "$RUST_HOST_LIST" ]; then
+      echo "   清理陈旧 rust/host 构建依赖，命中 $(printf '%s\n' "$RUST_HOST_LIST" | wc -l) 个 Makefile:"
+      printf '%s\n' "$RUST_HOST_LIST" | sed 's/^/     /'
+      while IFS= read -r f; do
+        [ -n "$f" ] || continue
+        perl -pi -e 's/(?<=[\s:=+])rust\/host(?=[\s\\]|$)//g' "$f"
+      done <<< "$RUST_HOST_LIST"
+    fi
   fi
 else
   echo "   Rust: 旧布局或源码树未跟进迁移，跳过 include 全树改写"
