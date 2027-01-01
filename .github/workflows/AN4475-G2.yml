@@ -17,15 +17,16 @@ on:
         type: boolean
       SOURCE:
         description: 'PonWrt 源码仓库'
-        default: 'LazuliKao/ponwrt'
+        default: 'nicolasjoelonline/ponwrt'
         required: true
         type: choice
         options:
+          - nicolasjoelonline/ponwrt
           - LazuliKao/ponwrt
           - pbs05/ponwrt
       BRANCH:
-        description: '源码分支（LazuliKao 默认分支含 FTTR PPE 4597ae8）'
-        default: 'feat/fttr-ppe'
+        description: '源码分支（an4475-fttr-ppe 固定为 FTTR PPE 4597ae8）'
+        default: 'an4475-fttr-ppe'
         required: true
         type: string
 
