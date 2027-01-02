@@ -181,18 +181,18 @@ CONFIG_ZMESH_ENABLE_DLOPEN=y
 CONFIG_PACKAGE_zmesh-agent=y
 CONFIG_ZMESH_AGENT_MOD_ZWRT=y
 
-# ===== WiFi 7 / MT7990 + NPU 固件（按设备包安装） =====
-CONFIG_PACKAGE_kmod-mt76-core=m
-CONFIG_PACKAGE_kmod-mt76-connac=m
-CONFIG_PACKAGE_kmod-mt7996e=m
-CONFIG_PACKAGE_kmod-mt7990-firmware=m
-CONFIG_PACKAGE_airoha-en7581-mt7990-npu-firmware=m
+# ===== WiFi 7 / MT7990 + NPU 固件（单机型直接内建，便于 manifest 核验） =====
+CONFIG_PACKAGE_kmod-mt76-core=y
+CONFIG_PACKAGE_kmod-mt76-connac=y
+CONFIG_PACKAGE_kmod-mt7996e=y
+CONFIG_PACKAGE_kmod-mt7990-firmware=y
+CONFIG_PACKAGE_airoha-en7581-mt7990-npu-firmware=y
 
-# ===== FTTR 下行控制面（按设备包安装） =====
-CONFIG_PACKAGE_kmod-fiberhome-fsl=m
-CONFIG_PACKAGE_openwrt-fttr=m
-CONFIG_PACKAGE_luci-app-fttr=m
-CONFIG_PACKAGE_luci-i18n-fttr-zh-cn=m
+# ===== FTTR 下行控制面（单机型直接内建，便于 manifest 核验） =====
+CONFIG_PACKAGE_kmod-fiberhome-fsl=y
+CONFIG_PACKAGE_openwrt-fttr=y
+CONFIG_PACKAGE_luci-app-fttr=y
+CONFIG_PACKAGE_luci-i18n-fttr-zh-cn=y
 
 # 只保留 AN4475 Rust backend，关闭 H3C FPGA backend。
 # CONFIG_FTTR_PLATFORM_H3C_HM2004_DU is not set
