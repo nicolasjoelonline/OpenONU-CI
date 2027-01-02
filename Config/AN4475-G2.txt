@@ -18,11 +18,3 @@ CONFIG_RUST_TOOLCHAIN_PREBUILT=y
 
 # LuCI 创建 VRF 接口所需内核模块。
 CONFIG_PACKAGE_kmod-vrf=y
-
-# SFP/光模块诊断工具。AN4475-G2 的 2.5G combo 口在 DTS 中是固定
-# 2500BASE-X + GPIO mux，不是标准 sff,sfp 热插拔节点；kmod-sfp 没有
-# 对应 DT 绑定，因此这里只启用 I2C/EEPROM/DDM 与 ethtool 诊断能力。
-CONFIG_PACKAGE_i2c-tools=y
-CONFIG_PACKAGE_i2csfp=y
-CONFIG_PACKAGE_ethtool-full=y
-CONFIG_PACKAGE_luci-app-sfp-info=y
