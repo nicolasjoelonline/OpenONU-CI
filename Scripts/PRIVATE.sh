@@ -145,8 +145,8 @@ fi
 
 # ---------------------------------------------------------------------------
 # 5. 生成上游 Settings.sh 会自动追加的 Config/PRIVATE.txt。
-#    全局包进入唯一选中的 AN4475 rootfs；WiFi/FTTR 同时使用 per-device
-#    PACKAGES，保持与上游多 profile 机制一致。
+#    当前只构建 AN4475-G2，增量包统一 =y 进入 per-device rootfs；
+#    不再追加 TARGET_DEVICE_PACKAGES，避免与全局 =y 重复选择。
 # ---------------------------------------------------------------------------
 mkdir -p "$WORKSPACE/Config"
 cat > "$WORKSPACE/Config/PRIVATE.txt" <<'EOF'
@@ -213,8 +213,6 @@ CONFIG_FTTR_ACS=y
 CONFIG_FTTR_MQTT=y
 CONFIG_FTTR_NPU=y
 CONFIG_FTTR_MIMALLOC=y
-
-CONFIG_TARGET_DEVICE_PACKAGES_airoha_an7581_DEVICE_fiberhome_an4475-g2="kmod-mt7996e kmod-mt7990-firmware airoha-en7581-mt7990-npu-firmware kmod-fiberhome-fsl openwrt-fttr luci-app-fttr luci-i18n-fttr-zh-cn"
 EOF
 
 log "已生成 Config/PRIVATE.txt (WRT_CONFIG=${WRT_CONFIG:-unknown})"
